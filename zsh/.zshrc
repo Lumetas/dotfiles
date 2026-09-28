@@ -89,7 +89,7 @@ alias gca='git commit -a -m'
 alias gac='git add . && git commit'
 alias gP='git push'
 alias gp='git pull'
-alias gl='git log --oneline --graph'
+alias gl='git log --oneline --graph --all --decorate'
 alias gd='git diff'
 alias gm='git merge'
 alias go='git checkout'
@@ -176,6 +176,31 @@ function rsvp () {
 	~/.zsh/plugins/rsvp.bash $*
 }
 
+compdef -d mmd
+function mmd () {
+	if [[ "$1" == "-w" ]]; then
+		clear;
+		shift 1;
+		WATCH=1
+	else
+		WATCH=0
+	fi
+	mermaidx -i $1 -o /tmp/m.png -t dark > /dev/null 2>&1 && chafa --format=sixel /tmp/m.png
+
+
+	hash="$(md5sum $1)";
+	while [[ "$WATCH" == "1" ]]; do
+		sleep 1;
+		if [[ "$(md5sum $1)" != "$hash" ]]; then
+			hash="$(md5sum $1)";
+			clear;
+			mermaidx -i $1 -o /tmp/m.png -t dark > /dev/null 2>&1 && chafa --format=sixel /tmp/m.png
+		fi
+
+
+	done
+}
+
 function set_win_title_preexec() {
     local cmd="$1"
     cmd=${cmd//$'\n'/ }
@@ -183,6 +208,13 @@ function set_win_title_preexec() {
         cmd="${cmd:0:97}..."
     fi
     print -Pn "\e]2;[%1~] $cmd\a"
+}
+
+function nvv () {
+	file=$(mktemp);
+	nvim $file;
+	cat $file;
+	rm $file;
 }
 
 precmd_functions+=(set_win_title_precmd)
