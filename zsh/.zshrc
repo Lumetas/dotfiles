@@ -47,7 +47,6 @@ zstyle ':completion:*' cache-path ~/.zcompcache
 
 setopt COMPLETE_IN_WORD
 
-alias gitSetStore="git config --global credential.helper store"
 alias sc="sesh connect \$(sesh list | fzf)"
 alias fep="/home/lum/fep/fep"
 alias otdrestart="systemctl --user restart opentabletdriver"
@@ -60,6 +59,7 @@ alias ez='nvim ~/.zshrc'
 # alias ll='ls -la'
 alias la='ls -la'
 alias lugit='ssh git@lumetas.ru'
+source ~/.zsh/plugins/git.zsh
 alias l='ls -CF'
 function html {
 	local tmp=$(mktemp);
@@ -82,20 +82,6 @@ alias fuck='sudo $(fc -ln -1)'   # исправляет последнюю ко�
 
 # alias md='inlyne -t dark'
 
-alias g='git'
-alias gs='git status -sb'
-alias ga='git add'
-alias gc='git commit'
-alias gca='git commit -a -m'
-alias gac='git add . && git commit'
-alias gP='git push'
-alias gp='git pull'
-alias gl='git log --oneline --graph --all --decorate'
-alias gd='git diff'
-alias gm='git merge'
-alias go='git checkout'
-alias gb='git branch'
-alias gst='git stash'
 
 if command -v batcat &> /dev/null; then
     alias cat='batcat'
@@ -128,30 +114,12 @@ copyimg() {
     fi
 }
 
-function git-init-hooks () {
-	git status > /dev/null 2>&1
-	if [ $? -ne 0 ]; then
-		echo "Not a git repository"
-		return
-	fi
-	
-	mkdir -p .githooks
-	touch .githooks/pre-commit
-	chmod +x .githooks/pre-commit
-	git config core.hooksPath .githooks
-	echo "#!/bin/sh" > .githooks/pre-commit
-
-}
 setopt PROMPT_SUBST
 autoload -U colors && colors
 bindkey '^?' backward-delete-char
 
 [ -f ~/.zsh_local ] && source ~/.zsh_local
 source ~/.zsh/themes/agnoster.zsh-theme
-source ~/.zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
-ZSH_HIGHLIGHT_STYLES[command]='fg=white'
-ZSH_HIGHLIGHT_STYLES[alias]='fg=white'
-ZSH_HIGHLIGHT_STYLES[builtin]='fg=white'
 
 autoload -U up-line-or-beginning-search
 autoload -U down-line-or-beginning-search
@@ -210,25 +178,40 @@ real-clear() {
 zle -N real-clear
 bindkey '^L' real-clear
 
-
 function set_win_title_preexec() {
-    local cmd="$1"
-    cmd=${cmd//$'\n'/ }
+    local cmd="${1//$'\n'/ }"
     if [[ ${#cmd} -gt 100 ]]; then
         cmd="${cmd:0:97}..."
     fi
-    print -Pn "\e]2;[%1~] $cmd\a"
+    print -Pn "\e]2;[%1~] "
+    print -rn -- "$cmd"
+    print -n "\a"
 }
 
+
+# function set_win_title_preexec() {
+#     local cmd="$1"
+#     cmd=${cmd//$'\n'/ }
+#     if [[ ${#cmd} -gt 100 ]]; then
+#         cmd="${cmd:0:97}..."
+#     fi
+#     print -Pn "\e]2;[%1~] $cmd\a"
+# }
+
 function nvv () {
-	file=$(mktemp);
-	nvim $file;
-	cat $file;
-	rm $file;
+    local file=$(mktemp)
+    nvim "$file" < /dev/tty > /dev/tty
+    \cat "$file"
+    rm -f "$file"
 }
 
 precmd_functions+=(set_win_title_precmd)
 preexec_functions+=(set_win_title_preexec)
+
+source ~/.zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+ZSH_HIGHLIGHT_STYLES[command]='fg=white'
+ZSH_HIGHLIGHT_STYLES[alias]='fg=white'
+ZSH_HIGHLIGHT_STYLES[builtin]='fg=white'
 
 if [[ -z "$DISPLAY" ]] && [[ "$XDG_VTNR" = "1" ]]; then
 	exec startx -- -keeptty
