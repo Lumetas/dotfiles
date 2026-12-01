@@ -59,6 +59,7 @@ export TERM=xterm-256color
 alias ez='nvim ~/.zshrc'
 # alias ll='ls -la'
 alias la='ls -la'
+alias lugit='ssh git@lumetas.ru'
 alias l='ls -CF'
 function html {
 	local tmp=$(mktemp);
@@ -200,6 +201,15 @@ function mmd () {
 
 	done
 }
+
+setopt interactive_comments
+
+real-clear() {
+  clear && zle reset-prompt
+}
+zle -N real-clear
+bindkey '^L' real-clear
+
 
 function set_win_title_preexec() {
     local cmd="$1"
