@@ -1,3 +1,9 @@
+export PATH="$PATH:$HOME/.config/composer/vendor/bin:/home/lum/.local/bin:/home/lum/.opencode/bin"
+
+if [[ -z "$DISPLAY" ]] && [[ "$XDG_VTNR" = "1" ]]; then
+	exec startx -- -keeptty
+fi
+
 alias -g ...='../..'
 alias -g ....='../../..'
 alias -g .....='../../../..'
@@ -9,11 +15,16 @@ setopt EXTENDED_HISTORY          # timestamp + duration
 setopt HIST_EXPIRE_DUPS_FIRST
 setopt HIST_IGNORE_DUPS
 export EDITOR=nvim
+export VISUAL=nvim
 setopt HIST_IGNORE_SPACE          # команды с пробелом не в историю
 HISTFILE=~/.zsh_history
 setopt HIST_VERIFY
 setopt SHARE_HISTORY
 setopt INC_APPEND_HISTORY         # моментальная запись
+
+autoload -Uz edit-command-line
+zle -N edit-command-line
+
 function mkcd {
 	mkdir -p $1
 	cd $1
@@ -53,7 +64,6 @@ alias otdrestart="systemctl --user restart opentabletdriver"
 alias tm="tmux attach -t main || tmux new -s main"
 alias gpumine="__NV_PRIME_RENDER_OFFLOAD=1 flatpak run io.mrarm.mcpelauncher > /dev/null & watch nvidia-smi"
 alias ls='lsd'
-export PATH="$PATH:$HOME/.config/composer/vendor/bin:/home/lum/.local/bin:/home/lum/.opencode/bin"
 export TERM=xterm-256color
 alias ez='nvim ~/.zshrc'
 # alias ll='ls -la'
@@ -116,7 +126,6 @@ copyimg() {
 
 setopt PROMPT_SUBST
 autoload -U colors && colors
-bindkey '^?' backward-delete-char
 
 [ -f ~/.zsh_local ] && source ~/.zsh_local
 source ~/.zsh/themes/agnoster.zsh-theme
@@ -125,16 +134,10 @@ autoload -U up-line-or-beginning-search
 autoload -U down-line-or-beginning-search
 zle -N up-line-or-beginning-search
 zle -N down-line-or-beginning-search
+export KEYTIMEOUT=10
 
-bindkey -e
-bindkey '^[[A' up-line-or-beginning-search
-bindkey '^[[B' down-line-or-beginning-search
 
-bindkey '^[OA' up-line-or-beginning-search
-bindkey '^[OB' down-line-or-beginning-search
 
-bindkey '^P' up-line-or-beginning-search
-bindkey '^N' down-line-or-beginning-search
 source ~/.zsh/plugins/c.zsh;
 
 function set_win_title_precmd() {
@@ -176,7 +179,6 @@ real-clear() {
   clear && zle reset-prompt
 }
 zle -N real-clear
-bindkey '^L' real-clear
 
 function set_win_title_preexec() {
     local cmd="${1//$'\n'/ }"
@@ -197,6 +199,7 @@ function set_win_title_preexec() {
 #     fi
 #     print -Pn "\e]2;[%1~] $cmd\a"
 # }
+export ANDROID_HOME=~/Android/Sdk
 
 function nvv () {
     local file=$(mktemp)
@@ -213,6 +216,23 @@ ZSH_HIGHLIGHT_STYLES[command]='fg=white'
 ZSH_HIGHLIGHT_STYLES[alias]='fg=white'
 ZSH_HIGHLIGHT_STYLES[builtin]='fg=white'
 
-if [[ -z "$DISPLAY" ]] && [[ "$XDG_VTNR" = "1" ]]; then
-	exec startx -- -keeptty
-fi
+source ~/.zsh/hotkeys.zsh
+
+# Vim mode cursor indicator
+function zsh_cursor_mode() {
+    case $KEYMAP in
+        vicmd)
+            print -rn -- $'\e[2 q'  # Block cursor
+            ;;
+        viins|main)
+            print -rn -- $'\e[6 q'  # Beam cursor
+            ;;
+    esac
+}
+
+autoload -Uz add-zle-hook-widget
+
+add-zle-hook-widget zle-keymap-select zsh_cursor_mode
+add-zle-hook-widget zle-line-init zsh_cursor_mode
+
+
